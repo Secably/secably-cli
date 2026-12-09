@@ -1,10 +1,10 @@
 # secably
 
-Quick security checks from your terminal — TLS certificates, HTTP security
+Quick security checks from your terminal: TLS certificates, HTTP security
 headers, DNS/email posture, and subdomain discovery. The everyday checks run
 **locally on your machine, with no account and no rate limit**. Heavier scans
-(full website vulnerability scan, port scan) use the free
-[Secably](https://secably.com) API.
+(full website vulnerability scan, port scan) use the
+[Secably](https://secably.com) API with a Pro plan key.
 
 ```
 pip install secably          # core checks (zero dependencies)
@@ -28,7 +28,7 @@ secably dns example.com
 # Passive subdomain discovery via Certificate Transparency (crt.sh)
 secably subdomains example.com --resolve
 
-# Hosted port / website vulnerability scan (needs a free API key)
+# Hosted port / website vulnerability scan (needs a Pro plan API key)
 secably scan example.com --type website
 ```
 
@@ -39,13 +39,14 @@ Add `--json` to any command for machine-readable output — handy in pipelines.
 | Command | Where it runs | Account needed |
 |---|---|---|
 | `ssl`, `headers`, `dns`, `subdomains` | your machine | no |
-| `scan` (website / port) | Secably API | free API key |
+| `scan` (website / port) | Secably API | API key (Pro plan) |
 
 The local commands never touch Secably's servers, so there's no quota to hit.
-The `scan` command runs deeper, server-side checks; create a free key at
-**https://secably.com/dashboard/api-keys/** and pass it via `--api-key` or the
-`SECABLY_API_KEY` environment variable. Free keys include a daily allowance;
-paid plans lift it.
+The `scan` command runs deeper, server-side checks. It needs an API key from a
+Pro or higher plan: create one at **https://secably.com/dashboard/api-keys/**
+and pass it via `--api-key` or the `SECABLY_API_KEY` environment variable.
+Without a plan you can run the same scans in the browser at
+https://secably.com/tools/ (a few free scans a day).
 
 ## Use in CI
 
@@ -63,4 +64,4 @@ between deploys, Secably runs the same checks continuously and alerts you:
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).

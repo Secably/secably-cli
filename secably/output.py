@@ -1,11 +1,11 @@
-"""Terminal formatting helpers — plain, dependency-free, and CI-friendly."""
+"""Terminal formatting helpers: plain, dependency-free, and CI-friendly."""
 from __future__ import annotations
 
 import json
 import sys
 
 UPSELL = (
-    "secably.com — free online security tools + continuous domain monitoring. "
+    "secably.com: free online security tools + continuous domain monitoring. "
     "Port & full website vulnerability scans and always-on alerts: "
     "https://secably.com/?utm_source=cli&utm_medium=github&utm_campaign=secably-cli"
 )

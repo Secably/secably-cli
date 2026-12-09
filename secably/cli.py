@@ -20,7 +20,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="secably",
         description="Quick security checks from your terminal. "
                     "TLS, headers, DNS and subdomains run locally; port and "
-                    "website scans use the free Secably API.",
+                    "website scans use the Secably API (Pro plan key).",
         epilog="Docs & source: https://github.com/secably/secably-cli",
     )
     parser.add_argument("--version", action="version", version=f"secably {__version__}")

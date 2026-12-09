@@ -1,9 +1,9 @@
 """Thin client for Secably's hosted scan API.
 
 Only the heavier, server-side scans (full website vulnerability scan, port
-scan) go through here — the SSL / headers / DNS / subdomain commands run
-entirely on your machine and need no account. A free API key from
-https://secably.com/dashboard/api-keys/ raises the daily limit.
+scan) go through here. The SSL / headers / DNS / subdomain commands run
+entirely on your machine and need no account. Hosted scans need an API key from a Pro or higher plan,
+created at https://secably.com/dashboard/api-keys/.
 """
 from __future__ import annotations
 
@@ -41,13 +41,13 @@ def _request(method: str, path: str, api_key: str | None, payload: dict | None =
         body = exc.read().decode("utf-8", "replace")
         if exc.code == 429:
             raise NeedsKey(
-                "Daily scan limit reached. Get a free API key at "
-                f"https://secably.com/dashboard/api-keys/?{UTM} and pass it with "
+                "Daily scan limit reached. Hosted scans need an API key from a Pro plan: "
+                f"https://secably.com/pricing/?{UTM} . Pass it with "
                 "--api-key or the SECABLY_API_KEY environment variable."
             )
         if exc.code in (401, 403):
             raise NeedsKey(
-                "This scan needs a valid Secably API key. Create one free at "
+                "This scan needs a valid Secably API key (Pro plan). Create one at "
                 f"https://secably.com/dashboard/api-keys/?{UTM}"
             )
         raise SecablyAPIError(f"HTTP {exc.code}: {body[:300]}")
