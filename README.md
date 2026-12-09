@@ -34,6 +34,15 @@ secably scan example.com --type website
 
 Add `--json` to any command for machine-readable output — handy in pipelines.
 
+### Docker
+
+A container image is published to GitHub Container Registry:
+
+```bash
+docker run --rm ghcr.io/secably/secably-cli:latest ssl example.com
+docker run --rm ghcr.io/secably/secably-cli:0.1.1 headers https://example.com --json
+```
+
 ## Local vs. hosted
 
 | Command | Where it runs | Account needed |
