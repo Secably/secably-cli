@@ -1,4 +1,4 @@
-"""TLS/SSL certificate inspection — pure standard library, no network service needed."""
+"""TLS/SSL certificate inspection: pure standard library, no network service needed."""
 from __future__ import annotations
 
 import os
@@ -17,7 +17,7 @@ _MONTHS = {m: i for i, m in enumerate(
 
 
 def _parse_cert_time(value: str) -> datetime:
-    # OpenSSL format: 'Jun  1 12:00:00 2026 GMT' — always English month names
+    # OpenSSL format: 'Jun  1 12:00:00 2026 GMT': always English month names
     # regardless of system locale, so parse the fields by hand rather than via
     # strptime('%b'), which is locale-dependent and breaks on non-English hosts.
     parts = value.split()  # ['Jun', '1', '12:00:00', '2026', 'GMT']

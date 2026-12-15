@@ -1,11 +1,11 @@
-"""HTTP security-header grading — mirrors the logic behind Secably's HTTP Headers tool."""
+"""HTTP security-header grading: mirrors the logic behind Secably's HTTP Headers tool."""
 from __future__ import annotations
 
 import urllib.request
 import urllib.error
 import ssl
 
-# (header, weight, short advice) — weights sum to 100.
+# (header, weight, short advice): weights sum to 100.
 _SCORED = [
     ("strict-transport-security", 25, "Add HSTS to force HTTPS and prevent downgrade attacks."),
     ("content-security-policy", 25, "Add a Content-Security-Policy to mitigate XSS and injection."),
@@ -15,7 +15,7 @@ _SCORED = [
     ("permissions-policy", 10, "Set a Permissions-Policy to restrict powerful browser features."),
 ]
 
-# Headers that leak stack details — flagged but not scored against the grade.
+# Headers that leak stack details: flagged but not scored against the grade.
 _LEAKY = ["server", "x-powered-by", "x-aspnet-version", "x-generator"]
 
 

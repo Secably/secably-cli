@@ -5,4 +5,4 @@ on your machine with no account. Heavier server-side scans use the Secably API
 (Pro plan key). https://secably.com
 """
 
-__version__ = "0.1.1"
+__version__ = "1.0.0"

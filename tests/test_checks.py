@@ -1,4 +1,4 @@
-"""Offline unit tests — no network. Exercise parsing/grading/CLI wiring."""
+"""Offline unit tests: no network. Exercise parsing, grading and CLI wiring."""
 import io
 import sys
 
@@ -77,3 +77,37 @@ def test_main_version(capsys):
         pass
     captured = capsys.readouterr()
     assert "secably" in captured.out
+
+
+SAMPLE_SCAN = {
+    "status": "completed",
+    "result": {
+        "vulnerabilities": [
+            {"title": "Missing Security Headers", "severity": "medium"},
+            {"title": "CORS wildcard", "severity": "high"},
+        ],
+        "dns": {"security_issues": [{"title": "Missing SPF Record", "severity": "medium"}]},
+        "ssl": {"security_issues": [{"title": "Weak cipher", "severity": "low"}]},
+    },
+}
+
+
+def test_collect_findings_merges_sections():
+    from secably.cli import collect_findings
+    assert len(collect_findings(SAMPLE_SCAN)) == 4
+
+
+def test_findings_threshold():
+    from secably.cli import collect_findings, findings_at_or_above
+    found = collect_findings(SAMPLE_SCAN)
+    assert len(findings_at_or_above(found, "critical")) == 0
+    assert len(findings_at_or_above(found, "high")) == 1
+    assert len(findings_at_or_above(found, "medium")) == 3
+    assert len(findings_at_or_above(found, "low")) == 4
+
+
+def test_scan_fail_on_exit_code(monkeypatch, capsys):
+    import secably.api as api
+    monkeypatch.setattr(api, "run_scan", lambda *a, **k: SAMPLE_SCAN)
+    assert main(["scan", "example.com", "--api-key", "x", "--fail-on", "high"]) == 2
+    assert main(["scan", "example.com", "--api-key", "x", "--fail-on", "critical"]) == 0

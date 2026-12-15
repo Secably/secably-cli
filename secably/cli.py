@@ -8,6 +8,24 @@ import sys
 from . import __version__
 from . import output as out
 
+SEVERITIES = ["critical", "high", "medium", "low"]
+
+
+def collect_findings(result: dict) -> list:
+    """Flatten website scan findings (web, DNS, TLS) into one list."""
+    res = result.get("result") or {}
+    found = list(res.get("vulnerabilities") or [])
+    for section in ("dns", "ssl"):
+        found += list((res.get(section) or {}).get("security_issues") or [])
+    return [f for f in found if isinstance(f, dict)]
+
+
+def findings_at_or_above(findings: list, threshold: str) -> list:
+    """Return findings whose severity is at least ``threshold``."""
+    limit = SEVERITIES.index(threshold)
+    return [f for f in findings
+            if str(f.get("severity", "")).lower() in SEVERITIES[:limit + 1]]
+
 
 def _add_common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--json", action="store_true", help="Emit machine-readable JSON.")
@@ -53,6 +71,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--type", choices=["website", "port"], default="website",
                    help="Scan type (default: website).")
     p.add_argument("--api-key", help="Secably API key (or set SECABLY_API_KEY).")
+    p.add_argument("--deep", action="store_true",
+                   help="Run the full active website scan (paid plans).")
+    p.add_argument("--fail-on", metavar="SEVERITY", choices=SEVERITIES,
+                   help="Exit non-zero if any finding is at or above SEVERITY "
+                        "(critical, high, medium, low) (for CI).")
     _add_common(p)
 
     return parser
@@ -66,7 +89,7 @@ def _cmd_ssl(args) -> int:
     if args.json:
         out.emit_json(res)
     else:
-        out.heading(f"TLS — {res['host']}:{res['port']}")
+        out.heading(f"TLS: {res['host']}:{res['port']}")
         out.kv("Subject", res["subject_cn"])
         out.kv("Issuer", res["issuer_cn"])
         out.kv("Valid until", f"{res['not_after']}  ({res['days_left']} days left)")
@@ -93,7 +116,7 @@ def _cmd_headers(args) -> int:
     if args.json:
         out.emit_json(res)
     else:
-        out.heading(f"Security headers — {res['url']}")
+        out.heading(f"Security headers: {res['url']}")
         print(f"  Grade: {out.color_grade(res['grade'])}  ({res['score']}/100, HTTP {res['status']})")
         if res["present"]:
             print("  Present:")
@@ -102,7 +125,7 @@ def _cmd_headers(args) -> int:
         if res["missing"]:
             print("  Missing:")
             for h in res["missing"]:
-                out.bullet(f"{h['header']} — {h['advice']}", marker="✗")
+                out.bullet(f"{h['header']}: {h['advice']}", marker="✗")
         if res["info_leaks"]:
             print("  Info leaks:")
             for h in res["info_leaks"]:
@@ -125,15 +148,15 @@ def _cmd_dns(args) -> int:
     if args.json:
         out.emit_json(res)
     else:
-        out.heading(f"DNS — {res['domain']}")
+        out.heading(f"DNS: {res['domain']}")
         for rtype, values in res["records"].items():
             if values:
                 out.kv(rtype, values[0] if len(values) == 1 else f"{len(values)} records")
                 for extra in values[1:]:
                     print(f"  {'':<16} {extra}")
-        out.kv("SPF", res["spf"][0] if res["spf"] else "—")
-        out.kv("DMARC", res["dmarc"][0] if res["dmarc"] else "—")
-        out.kv("DNSSEC", "enabled" if res["dnssec"] else "—")
+        out.kv("SPF", res["spf"][0] if res["spf"] else "none")
+        out.kv("DMARC", res["dmarc"][0] if res["dmarc"] else "none")
+        out.kv("DNSSEC", "enabled" if res["dnssec"] else "none")
         for w in res["warnings"]:
             out.bullet(w, marker="!")
     if not args.no_upsell and not args.json:
@@ -147,7 +170,7 @@ def _cmd_subdomains(args) -> int:
     if args.json:
         out.emit_json(res)
     else:
-        out.heading(f"Subdomains — {res['domain']}  ({res['count']} found)")
+        out.heading(f"Subdomains: {res['domain']}  ({res['count']} found)")
         print(f"  {out.dim(res['source'])}")
         for name in res["subdomains"]:
             if args.resolve:
@@ -165,7 +188,8 @@ def _cmd_scan(args) -> int:
     tool = "website_scanner" if args.type == "website" else "port_scanner"
     api_key = args.api_key or os.environ.get("SECABLY_API_KEY")
     try:
-        res = run_scan(tool, args.target, api_key=api_key)
+        params = {"scan_type": "deep"} if (args.deep and args.type == "website") else {}
+        res = run_scan(tool, args.target, api_key=api_key, parameters=params)
     except NeedsKey as exc:
         print(str(exc), file=sys.stderr)
         return 3
@@ -175,8 +199,21 @@ def _cmd_scan(args) -> int:
     if args.json:
         out.emit_json(res)
     else:
-        out.heading(f"{args.type.title()} scan — {args.target}")
-        out.emit_json(res.get("result", res))
+        out.heading(f"{args.type.title()} scan: {args.target}")
+        findings = collect_findings(res)
+        if findings:
+            for sev in SEVERITIES:
+                for f in findings:
+                    if str(f.get("severity", "")).lower() == sev:
+                        out.bullet(f"[{sev}] {f.get('title') or f.get('type')}", marker="!")
+        else:
+            out.emit_json(res.get("result", res))
+    if args.fail_on:
+        bad = findings_at_or_above(collect_findings(res), args.fail_on)
+        if bad:
+            print(f"\nFAIL: {len(bad)} finding(s) at or above {args.fail_on}.",
+                  file=sys.stderr)
+            return 2
     return 0
 
 

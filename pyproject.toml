@@ -1,23 +1,25 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "secably"
-version = "0.1.1"
-description = "Command-line security checks: TLS, HTTP security headers, DNS/email posture and subdomain discovery — run locally, no account needed."
+version = "1.0.0"
+description = "Command-line security checks: TLS, HTTP security headers, DNS/email posture and subdomain discovery. Local checks need no account."
 readme = "README.md"
 requires-python = ">=3.9"
-license = { text = "MIT" }
-authors = [{ name = "Secably", email = "hello@secably.com" }]
+license = "MIT"
+authors = [{ name = "BuildTM LLC", email = "hello@secably.com" }]
+maintainers = [{ name = "BuildTM LLC (Secably)", email = "hello@secably.com" }]
 keywords = ["security", "tls", "ssl", "http-headers", "dns", "subdomain", "recon", "devsecops", "cli"]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Environment :: Console",
     "Intended Audience :: Developers",
     "Intended Audience :: System Administrators",
-    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
     "Topic :: Security",
     "Topic :: Internet :: WWW/HTTP :: Site Management",
     "Topic :: System :: Networking :: Monitoring",
@@ -29,9 +31,13 @@ dns = ["dnspython>=2.0"]
 all = ["dnspython>=2.0"]
 
 [project.urls]
-Homepage = "https://secably.com"
-Source = "https://github.com/secably/secably-cli"
-Issues = "https://github.com/secably/secably-cli/issues"
+Homepage = "https://secably.com/?utm_source=pypi&utm_medium=cli&utm_campaign=secably_cli"
+Documentation = "https://github.com/Secably/secably-cli#readme"
+Pricing = "https://secably.com/pricing/?utm_source=pypi&utm_medium=cli&utm_campaign=secably_cli"
+Repository = "https://github.com/Secably/secably-cli"
+Issues = "https://github.com/Secably/secably-cli/issues"
+Changelog = "https://github.com/Secably/secably-cli/releases"
+"GitHub Action" = "https://github.com/Secably/scan-action"
 
 [project.scripts]
 secably = "secably.cli:main"

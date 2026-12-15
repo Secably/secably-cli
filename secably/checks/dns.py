@@ -45,11 +45,11 @@ def check_dns(domain: str, timeout: float = 10.0) -> dict:
 
     warnings = []
     if not spf:
-        warnings.append("No SPF record — sender spoofing is easier without one.")
+        warnings.append("No SPF record: sender spoofing is easier without one.")
     if not dmarc:
-        warnings.append("No DMARC record — no policy for handling spoofed mail.")
+        warnings.append("No DMARC record: no policy for handling spoofed mail.")
     if not dnssec:
-        warnings.append("DNSSEC not enabled — responses are not cryptographically signed.")
+        warnings.append("DNSSEC not enabled: responses are not cryptographically signed.")
 
     return {
         "domain": domain,
